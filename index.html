@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Краудсорсинговая платформа</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-users"></i> CrowdSource Hub</h1>
+            <nav>
+                <a href="#" id="home-link">Главная</a>
+                <a href="#" id="projects-link">Проекты</a>
+                <a href="#" id="create-link">Создать проект</a>
+                <div class="auth-buttons">
+                    <button id="login-btn">Вход</button>
+                    <button id="register-btn">Регистрация</button>
+                </div>
+                <div id="user-info" style="display: none;">
+                    <span id="username-display"></span>
+                    <button id="logout-btn">Выход</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="container">
+        <!-- Приветственный экран -->
+        <section id="welcome-section" class="welcome-section">
+            <h2>Краудсорсинговая платформа для решения любых задач</h2>
+            <p>Создавайте проекты, предлагайте решения, сотрудничайте с экспертами со всего мира</p>
+            <button id="get-started-btn" class="btn-primary">Начать сейчас</button>
+        </section>
+
+        <!-- Список проектов -->
+        <section id="projects-section" style="display: none;">
+            <div class="section-header">
+                <h2>Активные проекты</h2>
+                <button id="refresh-projects" class="btn-secondary">Обновить</button>
+            </div>
+            <div id="projects-list" class="projects-grid"></div>
+        </section>
+
+        <!-- Создание проекта -->
+        <section id="create-project-section" style="display: none;">
+            <h2>Создать новый проект</h2>
+            <form id="project-form">
+                <div class="form-group">
+                    <label for="project-title">Название проекта</label>
+                    <input type="text" id="project-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="project-description">Описание проекта</label>
+                    <textarea id="project-description" rows="5" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="project-category">Категория</label>
+                    <select id="project-category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="design">Дизайн</option>
+                        <option value="development">Разработка</option>
+                        <option value="marketing">Маркетинг</option>
+                        <option value="writing">Копирайтинг</option>
+                        <option value="research">Исследование</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="project-budget">Бюджет ($)</label>
+                        <input type="number" id="project-budget" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="project-deadline">Срок выполнения</label>
+                        <input type="date" id="project-deadline">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary">Создать проект</button>
+            </form>
+        </section>
+
+        <!-- Детали проекта -->
+        <section id="project-detail-section" style="display: none;">
+            <div class="section-header">
+                <button id="back-to-projects" class="btn-secondary"><i class="fas fa-arrow-left"></i> Назад</button>
+                <h2 id="project-detail-title"></h2>
+            </div>
+            
+            <div class="project-detail-container">
+                <div class="project-info">
+                    <p id="project-detail-description"></p>
+                    <div class="project-meta">
+                        <span><i class="fas fa-user"></i> <span id="project-detail-owner"></span></span>
+                        <span><i class="fas fa-tag"></i> <span id="project-detail-category"></span></span>
+                        <span><i class="fas fa-dollar-sign"></i> <span id="project-detail-budget"></span></span>
+                        <span><i class="fas fa-calendar"></i> <span id="project-detail-deadline"></span></span>
+                    </div>
+                </div>
+                
+                <!-- Форма предложения -->
+                <div class="proposal-form" id="proposal-form-container">
+                    <h3>Предложить решение</h3>
+                    <form id="proposal-form">
+                        <input type="hidden" id="current-project-id">
+                        <div class="form-group">
+                            <label for="proposal-content">Ваше предложение</label>
+                            <textarea id="proposal-content" rows="4" required placeholder="Опишите ваше решение для этого проекта..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Отправить предложение</button>
+                    </form>
+                </div>
+                
+                <!-- Список предложений -->
+                <div class="proposals-section">
+                    <h3>Предложения (<span id="proposals-count">0</span>)</h3>
+                    <div id="proposals-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модальные окна -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Вход в систему</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Войти</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Регистрация</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-username">Имя пользователя</label>
+                    <input type="text" id="register-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Пароль</label>
+                    <input type="password" id="register-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2023 CrowdSource Hub. Все права защищены.</p>
+            <p>Краудсорсинговая платформа для совместного решения задач</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
